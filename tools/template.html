@@ -1,0 +1,950 @@
+<title>คลังข้อสอบคณิตศาสตร์ ม.1</title>
+<meta name="claude:search" content="ระบบคลังข้อสอบคณิตศาสตร์ ชั้นมัธยมศึกษาปีที่ 1 จัดตามตัวชี้วัด บทเรียน และหัวข้อในคู่มือครู เล่ม 1–2 ครูกรองหรือสุ่มข้อสอบ จัดผังข้อสอบตามสัดส่วนเวลาเรียน แล้วส่งออกเป็นไฟล์ Word แบบสองคอลัมน์พร้อมเฉลยและกระดาษคำตอบ หน้าตาแบบเว็บแอปโทนสีน้ำเงิน มีแท็บคลังข้อสอบ ชุดข้อสอบ และนำเข้าข้อมูล คล้ายระบบธนาคารข้อสอบ (item bank)">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<style>
+/* VOICE work tool for teachers, matching the school's existing P.1–P.6 item bank
+   IDEA a school exam-paper workbench: bank of cards on the left, paper being assembled on the right
+   PICTURE the live item cards with figures, and the test blueprint table
+   COLOUR white cards on slate ground, navy #1e3a8a lead, indigo support, amber count accent
+   TYPE Sarabun for everything (Thai school standard)
+   LAYOUT filters band on top, cards in two columns on laptop, one column on phone */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{font-family:'Sarabun','Tahoma',sans-serif;background:#f1f5f9;color:#1e293b;overflow-x:clip}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+.svgbox svg{max-width:100%;height:auto;border:1px solid #e2e8f0;border-radius:8px;background:#fff}
+.tab-btn[aria-selected="true"]{background:#1e3a8a;color:#fff}
+.opt-correct{background:#dcfce7;border-color:#16a34a}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:9999px;font-size:13px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+dialog::backdrop{background:rgba(15,23,42,.55)}
+.scroll-x{overflow-x:auto}
+table.bp{border-collapse:collapse}
+table.bp th,table.bp td{border:1px solid #cbd5e1;padding:6px 8px;vertical-align:top}
+table.bp th{background:#e0e7ff}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px;font-size:.92em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.fr>span:last-child{padding:0 3px}
+.qtext{white-space:pre-line}
+sup{font-size:.7em}
+nav.sticky-nav{top:env(safe-area-inset-top,0px)}
+input,select,textarea{font-size:16px}
+</style>
+
+<header class="bg-gradient-to-r from-blue-900 to-indigo-800 text-white">
+  <div class="wrap py-5">
+    <div class="text-blue-200 text-sm font-semibold">โรงเรียนบึงกาฬ · กลุ่มสาระการเรียนรู้คณิตศาสตร์</div>
+    <h1 class="text-2xl md:text-4xl font-bold leading-tight mt-1">ระบบคลังข้อสอบคณิตศาสตร์ ชั้นมัธยมศึกษาปีที่ 1</h1>
+    <p class="text-blue-100 mt-2 text-sm md:text-base max-w-4xl">จัดตามตัวชี้วัดกลุ่มสาระการเรียนรู้คณิตศาสตร์ (ฉบับปรับปรุง พ.ศ. 2560) คู่มือการใช้หลักสูตร ระดับมัธยมศึกษาตอนต้น และคู่มือครูรายวิชาพื้นฐานคณิตศาสตร์ ม.1 เล่ม 1–2 (สสวท.) · เลือกข้อสอบ จัดผัง แล้วส่งออกเป็นไฟล์ Word (.docx) พร้อมภาพประกอบ เฉลย และกระดาษคำตอบ</p>
+    <div id="stats" class="mt-3 flex flex-wrap gap-2 text-sm"></div>
+  </div>
+</header>
+
+<nav class="sticky-nav bg-white border-b sticky z-20">
+  <div class="wrap py-2 flex flex-wrap gap-2" role="tablist">
+    <button class="tab-btn px-4 py-2 rounded-lg font-semibold border border-blue-900 text-blue-900" data-tab="bank" aria-selected="true">📚 คลังข้อสอบ</button>
+    <button class="tab-btn px-4 py-2 rounded-lg font-semibold border border-blue-900 text-blue-900" data-tab="set" aria-selected="false">📝 ชุดข้อสอบของฉัน <span id="cartCount" class="ml-1 inline-block min-w-[1.5rem] rounded-full bg-amber-400 text-blue-950 px-2 text-sm">0</span></button>
+    <button class="tab-btn px-4 py-2 rounded-lg font-semibold border border-blue-900 text-blue-900" data-tab="data" aria-selected="false">💾 ความครอบคลุม / นำเข้า</button>
+  </div>
+</nav>
+
+<main class="wrap py-5">
+  <div id="loading" class="bg-white border rounded-xl p-6 text-center text-slate-600">กำลังโหลดข้อสอบ…</div>
+
+  <!-- ===================== คลังข้อสอบ ===================== -->
+  <section id="tab-bank" hidden>
+    <div class="bg-white rounded-xl shadow-sm border p-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <label class="block text-sm font-semibold">ภาคเรียน / เล่ม
+          <select id="fTerm" class="mt-1 w-full border rounded-lg px-2 py-2 font-normal"></select></label>
+        <label class="block text-sm font-semibold lg:col-span-2">บทเรียน (ตามคู่มือครู)
+          <select id="fChap" class="mt-1 w-full border rounded-lg px-2 py-2 font-normal"></select></label>
+        <label class="block text-sm font-semibold lg:col-span-2">หัวข้อย่อย
+          <select id="fTopic" class="mt-1 w-full border rounded-lg px-2 py-2 font-normal"></select></label>
+        <label class="block text-sm font-semibold">ระดับความยาก
+          <select id="fDiff" class="mt-1 w-full border rounded-lg px-2 py-2 font-normal">
+            <option value="">ทุกระดับ</option><option>ง่าย</option><option>ปานกลาง</option><option>ยาก</option>
+          </select></label>
+        <label class="block text-sm font-semibold sm:col-span-2 lg:col-span-6">ตัวชี้วัด
+          <select id="fInd" class="mt-1 w-full border rounded-lg px-2 py-2 font-normal"></select></label>
+      </div>
+      <div class="mt-3 flex flex-col md:flex-row gap-3 md:items-end">
+        <label class="block text-sm font-semibold flex-1">ค้นหาคำในโจทย์ / ตัวเลือก / รหัส
+          <input id="fQ" type="search" placeholder="เช่น สัญกรณ์วิทยาศาสตร์, ร้อยละ, MA-M1-120" class="mt-1 w-full border rounded-lg px-3 py-2 font-normal"></label>
+        <label class="inline-flex items-center gap-2 font-semibold text-sm bg-emerald-50 border border-emerald-300 rounded-lg px-3 py-2 cursor-pointer select-none">
+          <input id="toggleAns" type="checkbox" class="w-5 h-5 accent-emerald-600"> แสดงเฉลยและคำอธิบาย (สำหรับครู)</label>
+        <button id="btnReset" class="px-3 py-2 rounded-lg border text-sm hover:bg-slate-50">ล้างตัวกรอง</button>
+      </div>
+      <div class="mt-3 border-t pt-3 flex flex-wrap items-center gap-2 text-sm">
+        <span class="font-semibold">🎲 สุ่มตามตัวชี้วัด:</span>
+        <span>ตัวชี้วัดละ</span>
+        <input id="randN" type="number" min="1" max="20" value="3" class="w-16 border rounded-lg px-2 py-1 text-center">
+        <span>ข้อ จากทุกตัวชี้วัดที่ตรงกับตัวกรอง</span>
+        <button id="btnRandom" class="px-3 py-1.5 rounded-lg bg-indigo-700 text-white font-semibold hover:bg-indigo-800">สุ่มเข้าชุดข้อสอบ</button>
+        <button id="btnAddAll" class="px-3 py-1.5 rounded-lg border border-indigo-700 text-indigo-800 font-semibold hover:bg-indigo-50">เพิ่มทุกข้อที่กรองได้</button>
+      </div>
+    </div>
+
+    <details id="autoBox" class="mt-4 bg-white rounded-xl shadow-sm border p-4" open>
+      <summary class="cursor-pointer font-bold text-lg text-blue-900">⚙️ จัดชุดข้อสอบอัตโนมัติตามสัดส่วนเวลาเรียนในคู่มือครู</summary>
+      <p class="text-sm text-slate-600 mt-1">เลือกบทที่ออกสอบ ระบบจะแบ่งจำนวนข้อตามชั่วโมงเรียนที่คู่มือครูแนะนำ แล้วสุ่มข้อสอบให้กระจายความยาก ง่าย : ปานกลาง : ยาก ≈ 30 : 50 : 20</p>
+      <div class="mt-3 flex flex-wrap gap-2 text-sm">
+        <span class="font-semibold self-center">ชุดสำเร็จรูป:</span>
+        <button data-preset="mid1" class="px-3 py-1.5 rounded-lg border hover:bg-slate-50">กลางภาค 1 (เล่ม 1 บทที่ 1–3)</button>
+        <button data-preset="fin1" class="px-3 py-1.5 rounded-lg border hover:bg-slate-50">ปลายภาค 1 (เล่ม 1 ทั้งเล่ม)</button>
+        <button data-preset="mid2" class="px-3 py-1.5 rounded-lg border hover:bg-slate-50">กลางภาค 2 (เล่ม 2 บทที่ 1–2)</button>
+        <button data-preset="fin2" class="px-3 py-1.5 rounded-lg border hover:bg-slate-50">ปลายภาค 2 (เล่ม 2 ทั้งเล่ม)</button>
+      </div>
+      <div id="autoChaps" class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2 text-sm"></div>
+      <div class="mt-3 flex flex-wrap items-center gap-3 text-sm">
+        <label class="font-semibold">จำนวนข้อทั้งหมด <input id="autoN" type="number" min="5" max="120" value="30" class="w-20 border rounded-lg px-2 py-1 text-center font-normal"></label>
+        <label class="inline-flex items-center gap-2"><input id="autoMix" type="checkbox" checked class="w-4 h-4"> กระจายความยาก 30 : 50 : 20</label>
+        <label class="inline-flex items-center gap-2"><input id="autoReplace" type="checkbox" checked class="w-4 h-4"> แทนที่ชุดข้อสอบเดิม</label>
+        <button id="btnAuto" class="px-4 py-2 rounded-lg bg-blue-800 text-white font-semibold hover:bg-blue-900">สร้างชุดข้อสอบ</button>
+      </div>
+      <div id="autoPlan" class="mt-3 scroll-x text-sm"></div>
+    </details>
+
+    <div id="bankInfo" class="mt-4 text-sm text-slate-600"></div>
+    <div id="bankList" class="mt-3 grid grid-cols-1 xl:grid-cols-2 gap-4"></div>
+    <div class="mt-4 text-center"><button id="btnMore" class="hidden px-5 py-2 rounded-lg bg-white border font-semibold hover:bg-slate-50">แสดงเพิ่ม</button></div>
+  </section>
+
+  <!-- ===================== ชุดข้อสอบ ===================== -->
+  <section id="tab-set" hidden>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-1 space-y-4">
+        <div class="bg-white rounded-xl shadow-sm border p-4 space-y-2">
+          <button id="btnDocx" class="w-full px-4 py-3 rounded-lg bg-blue-800 text-white font-bold text-lg hover:bg-blue-900">⬇️ ส่งออกเป็นไฟล์ Word (.docx)</button>
+          <div id="docxStatus" class="text-sm text-slate-600"></div>
+          <div class="grid grid-cols-2 gap-2 text-sm">
+            <button id="btnShuffle" class="px-3 py-2 rounded-lg border hover:bg-slate-50">🔀 สลับลำดับข้อ</button>
+            <button id="btnSortInd" class="px-3 py-2 rounded-lg border hover:bg-slate-50">↕️ เรียงตามบทเรียน</button>
+            <button id="btnExportSet" class="px-3 py-2 rounded-lg border hover:bg-slate-50">💾 บันทึกชุดนี้ (JSON)</button>
+            <button id="btnClearSet" class="px-3 py-2 rounded-lg border border-red-300 text-red-700 hover:bg-red-50">🗑️ ล้างชุดข้อสอบ</button>
+          </div>
+          <div id="clearConfirm" hidden class="text-sm rounded-lg border border-red-300 bg-red-50 p-2">ล้างข้อสอบทั้งหมดออกจากชุด?
+            <button id="clearYes" class="ml-2 px-2 py-1 rounded bg-red-700 text-white">ล้าง</button>
+            <button id="clearNo" class="ml-1 px-2 py-1 rounded border bg-white">ยกเลิก</button></div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border p-4">
+          <h2 class="font-bold text-lg text-blue-900">หัวกระดาษข้อสอบ</h2>
+          <div class="mt-3 grid grid-cols-1 gap-2 text-sm" id="headerForm">
+            <label class="font-semibold">ชื่อโรงเรียน<input id="hSchool" data-h="school" class="mt-1 w-full border rounded-lg px-2 py-1.5 font-normal"></label>
+            <label class="font-semibold">ชื่อแบบทดสอบ<input id="hTitle" data-h="title" class="mt-1 w-full border rounded-lg px-2 py-1.5 font-normal"></label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="font-semibold">รายวิชา<input id="hSubject" data-h="subject" class="mt-1 w-full border rounded-lg px-2 py-1.5 font-normal"></label>
+              <label class="font-semibold">รหัสวิชา<input id="hCode" data-h="code" class="mt-1 w-full border rounded-lg px-2 py-1.5 font-normal" placeholder="ค21101"></label>
+              <label class="font-semibold">ระดับชั้น<input id="hGrade" data-h="grade" class="mt-1 w-full border rounded-lg px-2 py-1.5 font-normal"></label>
+              <label class="font-semibold">ภาคเรียนที่<input id="hTerm" data-h="term" class="mt-1 w-full border rounded-lg px-2 py-1.5 font-normal" placeholder="1"></label>
+              <label class="font-semibold">ปีการศึกษา<input id="hYear" data-h="year" class="mt-1 w-full border rounded-lg px-2 py-1.5 font-normal" placeholder="2569"></label>
+              <label class="font-semibold">เวลาสอบ (นาที)<input id="hTime" data-h="time" class="mt-1 w-full border rounded-lg px-2 py-1.5 font-normal" placeholder="60"></label>
+              <label class="font-semibold col-span-2">คะแนนเต็ม<input id="hFull" data-h="full" class="mt-1 w-full border rounded-lg px-2 py-1.5 font-normal" placeholder="ว่างไว้ = จำนวนข้อ"></label>
+            </div>
+            <label class="font-semibold">คำชี้แจง<textarea id="hInstr" data-h="instr" rows="3" class="mt-1 w-full border rounded-lg px-2 py-1.5 font-normal"></textarea></label>
+            <fieldset class="border rounded-lg p-2">
+              <legend class="font-semibold px-1">รูปแบบหน้ากระดาษ</legend>
+              <label class="inline-flex items-center gap-2 mr-4"><input type="radio" name="cols" value="2" id="hCols2" class="w-4 h-4"> แบ่ง 2 คอลัมน์</label>
+              <label class="inline-flex items-center gap-2"><input type="radio" name="cols" value="1" id="hCols1" class="w-4 h-4"> คอลัมน์เดียว</label>
+            </fieldset>
+            <label class="inline-flex items-center gap-2 font-semibold"><input type="checkbox" id="hSheet" data-h="sheet" class="w-4 h-4"> แนบกระดาษคำตอบ</label>
+            <label class="inline-flex items-center gap-2 font-semibold"><input type="checkbox" id="hTeacher" data-h="teacher" class="w-4 h-4"> แนบส่วนสำหรับครู (เฉลย ตารางวิเคราะห์ และผังข้อสอบ)</label>
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-span-2 space-y-4">
+        <div class="bg-white rounded-xl shadow-sm border p-4">
+          <h2 class="font-bold text-lg text-blue-900">ผังการสร้างข้อสอบ (Test Blueprint)</h2>
+          <div id="blueprint" class="mt-3 scroll-x text-sm"></div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border p-4">
+          <h2 class="font-bold text-lg text-blue-900">รายการข้อสอบในชุด</h2>
+          <p class="text-xs text-slate-500">การแก้ไขในชุดข้อสอบไม่กระทบข้อสอบต้นฉบับในคลัง</p>
+          <div id="setList" class="mt-3 space-y-3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ข้อมูล ===================== -->
+  <section id="tab-data" hidden>
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+      <div class="bg-white rounded-xl shadow-sm border p-4 lg:col-span-3">
+        <h2 class="font-bold text-lg text-blue-900">ความครอบคลุมตามตัวชี้วัด</h2>
+        <p class="text-sm text-slate-600">ชั้น ม.1 มีตัวชี้วัดปลายทาง 8 ตัว และตัวชี้วัดระหว่างทาง 1 ตัว (ค 1.1 ม.1/2 อยู่กลุ่มเดียวกับ ค 1.1 ม.1/1)</p>
+        <div id="coverage" class="mt-3 scroll-x text-sm"></div>
+        <h2 class="font-bold text-lg text-blue-900 mt-5">ความครอบคลุมตามบทเรียนในคู่มือครู</h2>
+        <div id="coverage2" class="mt-3 scroll-x text-sm"></div>
+      </div>
+      <div class="bg-white rounded-xl shadow-sm border p-4 space-y-3 lg:col-span-2">
+        <h2 class="font-bold text-lg text-blue-900">นำเข้าข้อสอบ (JSON)</h2>
+        <p class="text-sm">เลือกไฟล์ .json (หลายไฟล์ได้) ข้อสอบที่รหัสซ้ำจะถูกแทนที่ด้วยฉบับใหม่ ข้อมูลที่นำเข้าจำไว้ในเบราว์เซอร์นี้เท่านั้น</p>
+        <input id="fileImport" type="file" accept=".json,application/json" multiple class="block w-full text-sm file:mr-3 file:px-4 file:py-2 file:rounded-lg file:border-0 file:bg-indigo-700 file:text-white file:font-semibold">
+        <details class="text-sm">
+          <summary class="cursor-pointer font-semibold">หรือวางข้อความ JSON ที่นี่</summary>
+          <textarea id="pasteJson" rows="6" class="mt-2 w-full border rounded-lg p-2 font-mono text-xs" placeholder='[{"id":"MA-M1-901", ...}]'></textarea>
+          <button id="btnPaste" class="mt-2 px-3 py-1.5 rounded-lg bg-indigo-700 text-white font-semibold">นำเข้าข้อความ</button>
+        </details>
+        <div id="importLog" class="text-sm"></div>
+        <h2 class="font-bold text-lg text-blue-900 pt-2 border-t">สำรองข้อมูล (JSON)</h2>
+        <div class="flex flex-wrap gap-2 text-sm">
+          <button id="btnExportAll" class="px-3 py-2 rounded-lg bg-blue-800 text-white font-semibold">ส่งออกคลังทั้งหมด</button>
+          <button id="btnExportImported" class="px-3 py-2 rounded-lg border">ส่งออกเฉพาะที่นำเข้า</button>
+          <button id="btnClearImported" class="px-3 py-2 rounded-lg border border-red-300 text-red-700">ลบข้อสอบที่นำเข้า</button>
+        </div>
+        <div id="dataStatus" class="text-sm text-slate-600"></div>
+        <details class="text-sm border rounded-lg p-3 bg-slate-50">
+          <summary class="cursor-pointer font-semibold">รูปแบบข้อมูลข้อสอบ (สำหรับเตรียมไฟล์เอง)</summary>
+<pre class="mt-2 text-xs whitespace-pre-wrap font-mono">[
+  {
+    "id": "MA-M1-901",
+    "indicatorCode": "ค 1.1 ม.1/3",
+    "chapter": "บทที่ 2 อัตราส่วน สัดส่วน และร้อยละ",
+    "book": "เล่ม 2",
+    "topic": "2.3 ร้อยละ",
+    "difficulty": "ง่าย | ปานกลาง | ยาก",
+    "question": "{3/4} เขียนเป็นร้อยละได้เท่าใด",
+    "svg": "",
+    "options": ["75%", "34%", "43%", "0.75%"],
+    "answer": 0,
+    "explanation": "{3/4} = {75/100} = 75%"
+  }
+]
+เขียนเศษส่วนด้วย {ตัวเศษ/ตัวส่วน} และเลขยกกำลังด้วย ^{เลขชี้กำลัง} เช่น 2^{5}</pre>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t bg-white mt-6">
+  <div class="wrap py-4 text-sm text-slate-600">ระบบคลังข้อสอบคณิตศาสตร์ ม.1 โรงเรียนบึงกาฬ · อ้างอิง: ตัวชี้วัดระหว่างทางและตัวชี้วัดปลายทาง กลุ่มสาระการเรียนรู้คณิตศาสตร์ (สพฐ.), คู่มือการใช้หลักสูตร ระดับมัธยมศึกษาตอนต้น และคู่มือครูรายวิชาพื้นฐานคณิตศาสตร์ ชั้นมัธยมศึกษาปีที่ 1 เล่ม 1–2 (สสวท.)</div>
+</footer>
+
+<!-- ===================== แก้ไขข้อสอบ ===================== -->
+<dialog id="editDlg" class="rounded-xl p-0 w-[min(760px,95vw)]">
+  <form method="dialog" class="p-5 space-y-3" id="editForm">
+    <div class="flex items-start justify-between gap-3">
+      <h3 class="font-bold text-lg text-blue-900">แก้ไขข้อสอบ <span id="editId" class="text-slate-500 text-sm"></span></h3>
+      <button value="cancel" class="text-2xl leading-none px-2" aria-label="ปิด">×</button>
+    </div>
+    <p class="text-xs text-slate-500">เขียนเศษส่วนด้วย {3/4} และเลขยกกำลังด้วย 2^{5}</p>
+    <label class="block text-sm font-semibold">โจทย์<textarea id="eQ" rows="3" class="mt-1 w-full border rounded-lg p-2 font-normal"></textarea></label>
+    <div id="eQPrev" class="text-[15px] bg-slate-50 border rounded-lg px-3 py-2 qtext"></div>
+    <div id="eOpts" class="space-y-2"></div>
+    <div class="flex flex-wrap gap-3 items-end text-sm">
+      <label class="font-semibold">คำตอบที่ถูก<select id="eAns" class="mt-1 block border rounded-lg px-2 py-1.5 font-normal"></select></label>
+      <label class="font-semibold">ระดับความยาก<select id="eDiff" class="mt-1 block border rounded-lg px-2 py-1.5 font-normal"><option>ง่าย</option><option>ปานกลาง</option><option>ยาก</option></select></label>
+      <button type="button" id="eAddOpt" class="px-3 py-1.5 rounded-lg border">+ เพิ่มตัวเลือก</button>
+    </div>
+    <label class="block text-sm font-semibold">คำอธิบายเฉลย<textarea id="eExp" rows="3" class="mt-1 w-full border rounded-lg p-2 font-normal"></textarea></label>
+    <details class="text-sm"><summary class="cursor-pointer font-semibold">โค้ดภาพประกอบ SVG (ขั้นสูง)</summary>
+      <textarea id="eSvg" rows="5" class="mt-2 w-full border rounded-lg p-2 font-mono text-xs"></textarea>
+      <div id="eSvgPrev" class="svgbox mt-2 flex justify-center"></div>
+    </details>
+    <div class="flex justify-end gap-2 pt-2 border-t">
+      <button value="cancel" class="px-4 py-2 rounded-lg border">ยกเลิก</button>
+      <button id="eSave" value="save" class="px-4 py-2 rounded-lg bg-blue-800 text-white font-semibold">บันทึกการแก้ไข</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2 rounded-lg shadow-lg text-sm opacity-0 pointer-events-none transition-opacity z-50"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/docx@9.7.1/dist/index.iife.js"></script>
+<!--DATA-->
+<script>
+{
+/* ---------- หลักสูตร: ตัวชี้วัดและบทเรียนตามคู่มือครู ---------- */
+const INDICATORS = [
+  { code: "ค 1.1 ม.1/1", type: "ปลายทาง", group: 1, text: "เข้าใจจำนวนตรรกยะและความสัมพันธ์ของจำนวนตรรกยะ และใช้สมบัติของจำนวนตรรกยะในการแก้ปัญหาคณิตศาสตร์และปัญหาในชีวิตจริง" },
+  { code: "ค 1.1 ม.1/2", type: "ระหว่างทาง", group: 1, text: "เข้าใจและใช้สมบัติของเลขยกกำลังที่มีเลขชี้กำลังเป็นจำนวนเต็มบวกในการแก้ปัญหาคณิตศาสตร์และปัญหาในชีวิตจริง" },
+  { code: "ค 1.1 ม.1/3", type: "ปลายทาง", group: 2, text: "เข้าใจและประยุกต์ใช้อัตราส่วน สัดส่วนและร้อยละ ในการแก้ปัญหาคณิตศาสตร์และปัญหาในชีวิตจริง" },
+  { code: "ค 1.3 ม.1/1", type: "ปลายทาง", group: 3, text: "เข้าใจและใช้สมบัติของการเท่ากันและสมบัติของจำนวนเพื่อวิเคราะห์และแก้ปัญหาโดยใช้สมการเชิงเส้นตัวแปรเดียว" },
+  { code: "ค 1.3 ม.1/2", type: "ปลายทาง", group: 4, text: "เข้าใจและใช้ความรู้เกี่ยวกับกราฟในการแก้ปัญหาคณิตศาสตร์และปัญหาในชีวิตจริง" },
+  { code: "ค 1.3 ม.1/3", type: "ปลายทาง", group: 4, text: "เข้าใจและใช้ความรู้เกี่ยวกับความสัมพันธ์เชิงเส้นในการแก้ปัญหาคณิตศาสตร์และปัญหาในชีวิตจริง" },
+  { code: "ค 2.2 ม.1/1", type: "ปลายทาง", group: 5, text: "ใช้ความรู้ทางเรขาคณิตและเครื่องมือ เช่น วงเวียนและสันตรง รวมทั้งโปรแกรม The Geometer's Sketchpad หรือโปรแกรมเรขาคณิตพลวัตอื่น ๆ เพื่อสร้างรูปเรขาคณิต ตลอดจนนำความรู้เกี่ยวกับการสร้างนี้ไปประยุกต์ใช้ในการแก้ปัญหาในชีวิตจริง" },
+  { code: "ค 2.2 ม.1/2", type: "ปลายทาง", group: 6, text: "เข้าใจและใช้ความรู้ทางเรขาคณิตในการวิเคราะห์หาความสัมพันธ์ระหว่างรูปเรขาคณิตสองมิติและรูปเรขาคณิตสามมิติ" },
+  { code: "ค 3.1 ม.1/1", type: "ปลายทาง", group: 7, text: "เข้าใจและใช้ความรู้ทางสถิติในการนำเสนอข้อมูลและแปลความหมายข้อมูล รวมทั้งนำสถิติไปใช้ในชีวิตจริงโดยใช้เทคโนโลยีที่เหมาะสม" }
+];
+const IND_ORDER = INDICATORS.map((i) => i.code);
+const CHAPTERS = [
+  { book: "เล่ม 1", term: "1", name: "บทที่ 1 จำนวนเต็ม", hours: 17 },
+  { book: "เล่ม 1", term: "1", name: "บทที่ 2 การสร้างทางเรขาคณิต", hours: 11 },
+  { book: "เล่ม 1", term: "1", name: "บทที่ 3 เลขยกกำลัง", hours: 9 },
+  { book: "เล่ม 1", term: "1", name: "บทที่ 4 ทศนิยมและเศษส่วน", hours: 17 },
+  { book: "เล่ม 1", term: "1", name: "บทที่ 5 รูปเรขาคณิตสองมิติและสามมิติ", hours: 6 },
+  { book: "เล่ม 2", term: "2", name: "บทที่ 1 สมการเชิงเส้นตัวแปรเดียว", hours: 16 },
+  { book: "เล่ม 2", term: "2", name: "บทที่ 2 อัตราส่วน สัดส่วน และร้อยละ", hours: 17 },
+  { book: "เล่ม 2", term: "2", name: "บทที่ 3 กราฟและความสัมพันธ์เชิงเส้น", hours: 13 },
+  { book: "เล่ม 2", term: "2", name: "บทที่ 4 สถิติ (1)", hours: 14 }
+];
+CHAPTERS.forEach((c, i) => { c.key = c.book + "|" + c.name; c.idx = i; });
+const PRESETS = { mid1: [0, 1, 2], fin1: [0, 1, 2, 3, 4], mid2: [5, 6], fin2: [5, 6, 7, 8] };
+const DIFFS = ["ง่าย", "ปานกลาง", "ยาก"];
+const LETTERS = ["ก", "ข", "ค", "ง", "จ", "ฉ"];
+const PAGE = 30;
+let EMBEDDED_ITEMS = [];
+
+/* ---------- storage ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
+};
+const DEFAULT_HEADER = { school: "โรงเรียนบึงกาฬ", title: "แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน", subject: "คณิตศาสตร์พื้นฐาน", code: "", grade: "มัธยมศึกษาปีที่ 1",
+  term: "", year: "", time: "", full: "", cols: "2", sheet: true, teacher: true,
+  instr: "1. ข้อสอบเป็นแบบปรนัย 4 ตัวเลือก ให้เลือกคำตอบที่ถูกต้องที่สุดเพียงคำตอบเดียว\n2. ทำเครื่องหมาย ✗ ลงในกระดาษคำตอบ\n3. ห้ามขีดเขียนหรือทำเครื่องหมายใด ๆ ลงในแบบทดสอบ" };
+let imported = store.get("m1ib_imported_v1", []);
+let cart = store.get("m1ib_cart_v1", []);
+let header = Object.assign({}, DEFAULT_HEADER, store.get("m1ib_header_v1", {}));
+let showAns = false, shown = PAGE, editIdx = -1;
+const f = { term: "", chap: "", topic: "", ind: "", diff: "", q: "" };
+
+/* ---------- utilities ---------- */
+const $ = (s) => document.querySelector(s);
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.opacity = 1; clearTimeout(toast._t); toast._t = setTimeout(() => (t.style.opacity = 0), 2600); }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function saveCart() { store.set("m1ib_cart_v1", cart); $("#cartCount").textContent = cart.length; }
+function chapIdx(it) { const c = CHAPTERS.find((c) => c.book === it.book && c.name === it.chapter); return c ? c.idx : 99; }
+function topicKey(t) { return String(t || "").split(" ")[0].split(".").map((x) => x.padStart(3, "0")).join("."); }
+function itemOrder(a, b) { return chapIdx(a) - chapIdx(b) || topicKey(a.topic).localeCompare(topicKey(b.topic)) || a.id.localeCompare(b.id, undefined, { numeric: true }); }
+function indOf(code) { return INDICATORS.find((i) => i.code === code); }
+
+/* ---------- สัญลักษณ์คณิตศาสตร์: {a/b} เศษส่วน, x^{n} เลขยกกำลัง ---------- */
+function matchBrace(s, i) { let d = 0; for (let j = i; j < s.length; j++) { if (s[j] === "{") d++; else if (s[j] === "}") { d--; if (d === 0) return j; } } return -1; }
+function topSlash(s) { let d = 0; for (let j = 0; j < s.length; j++) { const c = s[j]; if (c === "{") d++; else if (c === "}") d--; else if (c === "/" && d === 0) return j; } return -1; }
+function parseMath(s) {
+  s = String(s ?? ""); const out = []; let buf = "", i = 0;
+  const flush = () => { if (buf) { out.push({ t: "x", s: buf }); buf = ""; } };
+  while (i < s.length) {
+    const c = s[i];
+    if (c === "^" && s[i + 1] === "{") { const j = matchBrace(s, i + 1); if (j > 0) { flush(); out.push({ t: "sup", s: s.slice(i + 2, j) }); i = j + 1; continue; } }
+    if (c === "{") { const j = matchBrace(s, i); if (j > 0) { const inner = s.slice(i + 1, j); const k = topSlash(inner);
+      if (k >= 0) { flush(); out.push({ t: "frac", n: parseMath(inner.slice(0, k).trim()), d: parseMath(inner.slice(k + 1).trim()) }); i = j + 1; continue; } } }
+    buf += c; i++;
+  }
+  flush(); return out;
+}
+function mhtml(s) {
+  const go = (toks) => toks.map((t) => t.t === "x" ? esc(t.s) : t.t === "sup" ? `<sup>${esc(t.s)}</sup>` : `<span class="fr"><span>${go(t.n)}</span><span>${go(t.d)}</span></span>`).join("");
+  return go(parseMath(s));
+}
+function plain(s) {
+  const go = (toks) => toks.map((t) => t.t === "x" ? t.s : t.t === "sup" ? "^" + t.s : go(t.n) + "/" + go(t.d)).join("");
+  return go(parseMath(s));
+}
+
+function cleanSvg(s) {
+  if (!s || typeof s !== "string" || !s.includes("<svg")) return "";
+  try {
+    const doc = new DOMParser().parseFromString(s, "image/svg+xml");
+    const r = doc.documentElement;
+    if (!r || r.nodeName.toLowerCase() !== "svg" || doc.getElementsByTagName("parsererror").length) return "";
+    ["script", "foreignObject", "iframe", "object", "embed"].forEach((t) => [...r.getElementsByTagName(t)].forEach((n) => n.remove()));
+    [r, ...r.getElementsByTagName("*")].forEach((n) => [...n.attributes].forEach((a) => {
+      if (/^on/i.test(a.name) || /javascript:/i.test(a.value) || (/href$/i.test(a.name) && !/^#/.test(a.value))) n.removeAttribute(a.name);
+    }));
+    if (!r.getAttribute("xmlns")) r.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    return new XMLSerializer().serializeToString(r);
+  } catch (e) { return ""; }
+}
+
+function normalizeItem(raw, i) {
+  if (!raw || typeof raw !== "object") return null;
+  const opts = Array.isArray(raw.options) ? raw.options.map((o) => String(o ?? "").trim()).filter((o) => o !== "") : [];
+  if (!raw.question || opts.length < 2) return null;
+  let ans = raw.answer;
+  if (typeof ans === "string") { const li = LETTERS.indexOf(ans.trim().replace(".", "")); ans = li >= 0 ? li : parseInt(ans, 10); }
+  if (!Number.isInteger(ans) || ans < 0 || ans >= opts.length) return null;
+  const ind = indOf(String(raw.indicatorCode || "").trim());
+  const chap = CHAPTERS.find((c) => c.name === raw.chapter && (!raw.book || c.book === raw.book)) || CHAPTERS.find((c) => c.name === raw.chapter);
+  return {
+    id: String(raw.id || `IMP-${Date.now().toString(36)}-${i}`), subject: "คณิตศาสตร์", grade: "ม.1",
+    indicatorCode: ind ? ind.code : String(raw.indicatorCode || "-"), indicatorText: ind ? ind.text : String(raw.indicatorText || ""),
+    indicatorType: ind ? ind.type : String(raw.indicatorType || ""),
+    book: chap ? chap.book : String(raw.book || ""), term: chap ? "ภาคเรียนที่ " + chap.term : String(raw.term || ""),
+    chapter: chap ? chap.name : String(raw.chapter || "ไม่ระบุบท"), topic: String(raw.topic || ""),
+    difficulty: DIFFS.includes(raw.difficulty) ? raw.difficulty : "ปานกลาง",
+    question: String(raw.question), svg: typeof raw.svg === "string" ? raw.svg : "",
+    options: opts, answer: ans, explanation: String(raw.explanation || "")
+  };
+}
+function bank() { const m = new Map(); EMBEDDED_ITEMS.forEach((it) => m.set(it.id, it)); imported.forEach((it) => m.set(it.id, it)); return [...m.values()]; }
+function inCart(id) { return cart.some((c) => c.id === id); }
+
+/* ---------- filters ---------- */
+function termOk(it) { return !f.term || (f.term === "1" ? it.book === "เล่ม 1" : it.book === "เล่ม 2"); }
+function chapOk(it) { return !f.chap || (it.book + "|" + it.chapter) === f.chap; }
+function filtered() {
+  const q = f.q.trim().toLowerCase();
+  return bank().filter((it) => termOk(it) && chapOk(it) && (!f.topic || it.topic === f.topic) && (!f.ind || it.indicatorCode === f.ind) && (!f.diff || it.difficulty === f.diff) &&
+    (!q || [it.id, plain(it.question), it.indicatorCode, it.indicatorText, it.topic, ...it.options.map(plain)].join(" ").toLowerCase().includes(q))).sort(itemOrder);
+}
+function countBy(list, fn) { const m = {}; list.forEach((it) => { const k = fn(it); m[k] = (m[k] || 0) + 1; }); return m; }
+function fillSelects() {
+  const all = bank();
+  const tc = countBy(all, (it) => it.book);
+  $("#fTerm").innerHTML = `<option value="">ทั้งปีการศึกษา (${all.length} ข้อ)</option><option value="1">ภาคเรียนที่ 1 · เล่ม 1 (${tc["เล่ม 1"] || 0} ข้อ)</option><option value="2">ภาคเรียนที่ 2 · เล่ม 2 (${tc["เล่ม 2"] || 0} ข้อ)</option>`;
+  $("#fTerm").value = f.term;
+  const a1 = all.filter(termOk);
+  const cc = countBy(a1, (it) => it.book + "|" + it.chapter);
+  const chs = CHAPTERS.filter((c) => !f.term || c.term === f.term);
+  if (f.chap && !chs.some((c) => c.key === f.chap)) f.chap = "";
+  $("#fChap").innerHTML = `<option value="">ทุกบท (${chs.length} บท)</option>` + chs.map((c) => `<option value="${esc(c.key)}">${esc(c.book)} ${esc(c.name)} (${cc[c.key] || 0})</option>`).join("");
+  $("#fChap").value = f.chap;
+  const a2 = a1.filter(chapOk);
+  const tp = countBy(a2, (it) => it.topic);
+  const topics = Object.keys(tp).sort((a, b) => topicKey(a).localeCompare(topicKey(b)));
+  if (f.topic && !tp[f.topic]) f.topic = "";
+  $("#fTopic").innerHTML = `<option value="">ทุกหัวข้อ${f.chap ? "" : " (เลือกบทก่อน)"}</option>` + (f.chap ? topics.map((t) => `<option value="${esc(t)}">${esc(t)} (${tp[t]})</option>`).join("") : "");
+  $("#fTopic").value = f.topic;
+  const ic = countBy(a2.filter((it) => !f.topic || it.topic === f.topic), (it) => it.indicatorCode);
+  if (f.ind && !ic[f.ind]) f.ind = "";
+  $("#fInd").innerHTML = `<option value="">ทุกตัวชี้วัด</option>` + INDICATORS.filter((i) => ic[i.code]).map((i) =>
+    `<option value="${esc(i.code)}">${esc(i.code)} [${i.type}] ${esc(i.text.length > 80 ? i.text.slice(0, 80) + "…" : i.text)} (${ic[i.code]})</option>`).join("");
+  $("#fInd").value = f.ind;
+}
+
+/* ---------- render: bank ---------- */
+function diffBadge(d) {
+  const c = d === "ง่าย" ? "bg-green-100 text-green-800 border-green-300" : d === "ยาก" ? "bg-rose-100 text-rose-800 border-rose-300" : "bg-amber-100 text-amber-800 border-amber-300";
+  return `<span class="badge ${c}">${esc(d)}</span>`;
+}
+function itemBody(it, withAns) {
+  const svg = cleanSvg(it.svg);
+  return `
+    <p class="mt-3 font-semibold text-[17px] leading-relaxed qtext">${mhtml(it.question)}</p>
+    ${svg ? `<div class="svgbox my-3 flex justify-center">${svg}</div>` : ""}
+    <ol class="mt-2 space-y-1.5">
+      ${it.options.map((o, j) => `<li class="flex gap-2 border rounded-lg px-3 py-1.5 ${withAns && j === it.answer ? "opt-correct" : "border-slate-200"}">
+        <span class="font-bold w-6 shrink-0">${LETTERS[j]}.</span><span>${mhtml(o)}</span>${withAns && j === it.answer ? `<span class="ml-auto text-green-700 font-bold">✓</span>` : ""}</li>`).join("")}
+    </ol>
+    ${withAns ? `<div class="mt-3 rounded-lg bg-emerald-50 border border-emerald-300 p-3 text-sm">
+      <div class="font-bold text-emerald-800">เฉลย: ${LETTERS[it.answer]}. ${mhtml(it.options[it.answer])}</div>
+      <div class="mt-1 leading-relaxed">${mhtml(it.explanation)}</div></div>` : ""}`;
+}
+function indBox(it) {
+  const t = it.indicatorType === "ระหว่างทาง" ? "bg-sky-600" : "bg-indigo-700";
+  return `<div class="mt-2 rounded-lg bg-indigo-50 border border-indigo-200 px-3 py-2 text-sm">
+    <span class="badge ${t} text-white mr-1">ตัวชี้วัด${esc(it.indicatorType || "")} ${esc(it.indicatorCode)}</span>
+    <span class="text-indigo-950">${esc(it.indicatorText)}</span></div>`;
+}
+function renderBank() {
+  const list = filtered();
+  const ind = new Set(list.map((i) => i.indicatorCode)).size;
+  $("#bankInfo").innerHTML = list.length ? `พบ <b>${list.length}</b> ข้อ จาก <b>${ind}</b> ตัวชี้วัด`
+    : `<div class="bg-white border rounded-xl p-6 text-center">ยังไม่มีข้อสอบตามตัวกรองนี้</div>`;
+  $("#bankList").innerHTML = list.slice(0, shown).map((it) => {
+    const added = inCart(it.id);
+    return `<article class="bg-white rounded-xl shadow-sm border p-4 flex flex-col">
+      <div class="flex flex-wrap gap-1.5 items-center">
+        <span class="badge bg-slate-800 text-white">${esc(it.id)}</span>
+        <span class="badge bg-violet-100 text-violet-900 border-violet-300">${esc(it.book)} ${esc(it.chapter)}</span>
+        ${diffBadge(it.difficulty)}
+      </div>
+      <div class="mt-1 text-sm text-slate-600">หัวข้อ ${esc(it.topic)}</div>
+      ${indBox(it)}
+      ${itemBody(it, showAns)}
+      <div class="mt-auto pt-3 flex justify-end">
+        <button data-add="${esc(it.id)}" class="px-4 py-2 rounded-lg font-semibold text-sm ${added ? "bg-emerald-100 text-emerald-800 border border-emerald-400" : "bg-blue-800 text-white hover:bg-blue-900"}">
+          ${added ? "✓ อยู่ในชุดข้อสอบแล้ว (คลิกเพื่อนำออก)" : "+ เพิ่มลงชุดข้อสอบ"}</button>
+      </div></article>`;
+  }).join("");
+  $("#btnMore").classList.toggle("hidden", list.length <= shown);
+  $("#btnMore").textContent = `แสดงเพิ่ม (เหลืออีก ${Math.max(0, list.length - shown)} ข้อ)`;
+}
+function renderStats() {
+  const all = bank();
+  const ind = new Set(all.map((i) => i.indicatorCode)).size;
+  const fig = all.filter((i) => i.svg).length;
+  $("#stats").innerHTML = [`ข้อสอบในคลัง ${all.length} ข้อ`, `ตัวชี้วัด ${ind}/9`, `บทเรียน 9 บท (เล่ม 1–2)`, `มีภาพประกอบ ${fig} ข้อ`, `นำเข้าเพิ่ม ${imported.length} ข้อ`]
+    .map((t) => `<span class="bg-white/15 rounded-full px-3 py-1">${t}</span>`).join("");
+}
+
+/* ---------- cart ---------- */
+function addToCart(it) { if (!inCart(it.id)) { cart.push(clone(it)); return true; } return false; }
+function toggleCart(id) {
+  const it = bank().find((x) => x.id === id); if (!it) return;
+  if (inCart(id)) { cart = cart.filter((c) => c.id !== id); toast("นำออกจากชุดข้อสอบแล้ว"); }
+  else { addToCart(it); toast(`เพิ่มข้อ ${id} แล้ว (รวม ${cart.length} ข้อ)`); }
+  saveCart(); renderBank(); renderSet();
+}
+function pickMixed(pool, n, mix) {
+  pool = shuffle(pool.slice());
+  if (!mix) return pool.slice(0, n);
+  const want = { "ง่าย": Math.round(n * 0.3), "ยาก": Math.round(n * 0.2) }; want["ปานกลาง"] = Math.max(0, n - want["ง่าย"] - want["ยาก"]);
+  const out = [];
+  DIFFS.forEach((d) => out.push(...pool.filter((it) => it.difficulty === d).slice(0, want[d])));
+  if (out.length < n) out.push(...pool.filter((it) => !out.includes(it)).slice(0, n - out.length));
+  return out;
+}
+function randomPick() {
+  const n = Math.max(1, Math.min(20, parseInt($("#randN").value, 10) || 1));
+  const groups = new Map();
+  filtered().forEach((it) => { if (!groups.has(it.indicatorCode)) groups.set(it.indicatorCode, []); groups.get(it.indicatorCode).push(it); });
+  if (!groups.size) return toast("ไม่มีข้อสอบตามตัวกรองปัจจุบัน");
+  let added = 0, short = 0;
+  groups.forEach((arr) => {
+    const need = Math.max(0, n - arr.filter((it) => inCart(it.id)).length);
+    const pool = arr.filter((it) => !inCart(it.id));
+    pickMixed(pool, need, true).forEach((it) => { if (addToCart(it)) added++; });
+    if (pool.length < need) short++;
+  });
+  saveCart(); renderBank(); renderSet();
+  toast(`สุ่มเพิ่ม ${added} ข้อ จาก ${groups.size} ตัวชี้วัด` + (short ? ` (มี ${short} ตัวชี้วัดที่ข้อสอบไม่พอ)` : ""));
+}
+
+/* ---------- จัดชุดอัตโนมัติตามชั่วโมงเรียน ---------- */
+let autoSel = new Set(store.get("m1ib_auto_v1", [0, 1, 2]));
+function allocate(sel, n) {
+  const chs = CHAPTERS.filter((c) => sel.has(c.idx));
+  const H = chs.reduce((a, c) => a + c.hours, 0); if (!H) return [];
+  const rows = chs.map((c) => { const exact = (n * c.hours) / H; return { c, exact, k: Math.floor(exact) }; });
+  let rem = n - rows.reduce((a, r) => a + r.k, 0);
+  rows.slice().sort((a, b) => (b.exact - b.k) - (a.exact - a.k)).forEach((r) => { if (rem > 0) { r.k++; rem--; } });
+  return rows;
+}
+function renderAuto() {
+  const all = bank(); const cc = countBy(all, (it) => it.book + "|" + it.chapter);
+  $("#autoChaps").innerHTML = CHAPTERS.map((c) => `<label class="flex items-center gap-2 border rounded-lg px-3 py-2 cursor-pointer ${autoSel.has(c.idx) ? "bg-blue-50 border-blue-400" : ""}">
+    <input type="checkbox" data-chap="${c.idx}" ${autoSel.has(c.idx) ? "checked" : ""} class="w-4 h-4">
+    <span class="flex-1"><b>${esc(c.book)}</b> ${esc(c.name)}</span><span class="text-slate-500 whitespace-nowrap">${c.hours} ชม. · ${cc[c.key] || 0} ข้อ</span></label>`).join("");
+  const n = Math.max(1, parseInt($("#autoN").value, 10) || 30);
+  const rows = allocate(autoSel, n);
+  $("#autoPlan").innerHTML = rows.length ? `<table class="bp w-full min-w-[480px]"><thead><tr><th class="text-left">บทเรียน</th><th>ชั่วโมงเรียน</th><th>สัดส่วน</th><th>จำนวนข้อ</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td>${esc(r.c.book)} ${esc(r.c.name)}</td><td class="text-center">${r.c.hours}</td><td class="text-center">${Math.round((r.c.hours * 100) / rows.reduce((a, x) => a + x.c.hours, 0))}%</td><td class="text-center font-bold">${r.k}</td></tr>`).join("")}
+    </tbody></table>` : `<p class="text-slate-500">เลือกบทเรียนอย่างน้อย 1 บท</p>`;
+}
+function runAuto() {
+  const n = Math.max(1, Math.min(120, parseInt($("#autoN").value, 10) || 30));
+  const rows = allocate(autoSel, n); if (!rows.length) return toast("เลือกบทเรียนอย่างน้อย 1 บท");
+  if ($("#autoReplace").checked) cart = [];
+  const mix = $("#autoMix").checked; let added = 0, short = [];
+  rows.forEach((r) => {
+    const pool = bank().filter((it) => it.book === r.c.book && it.chapter === r.c.name && !inCart(it.id));
+    const got = pickMixed(pool, r.k, mix).sort(itemOrder);
+    got.forEach((it) => { if (addToCart(it)) added++; });
+    if (got.length < r.k) short.push(r.c.name);
+  });
+  cart.sort(itemOrder); saveCart(); renderBank(); renderSet();
+  toast(`จัดชุดข้อสอบ ${added} ข้อ` + (short.length ? ` (ข้อสอบไม่พอใน ${short.join(", ")})` : ""));
+  document.querySelector('[data-tab="set"]').click();
+}
+
+/* ---------- blueprint ---------- */
+function blueprintRows(items) {
+  const m = new Map();
+  items.forEach((it, i) => {
+    const k = it.indicatorCode;
+    if (!m.has(k)) m.set(k, { it, nums: [], e: 0, m: 0, h: 0, chaps: new Set() });
+    const r = m.get(k); r.nums.push(i + 1); r.chaps.add(it.chapter);
+    if (it.difficulty === "ง่าย") r.e++; else if (it.difficulty === "ยาก") r.h++; else r.m++;
+  });
+  return [...m.values()].sort((a, b) => IND_ORDER.indexOf(a.it.indicatorCode) - IND_ORDER.indexOf(b.it.indicatorCode));
+}
+function renderBlueprint() {
+  if (!cart.length) { $("#blueprint").innerHTML = `<p class="text-slate-500">ยังไม่มีข้อสอบในชุด เลือกจากแท็บ “คลังข้อสอบ” หรือใช้ “จัดชุดข้อสอบอัตโนมัติ”</p>`; return; }
+  const rows = blueprintRows(cart);
+  const t = rows.reduce((a, r) => ({ e: a.e + r.e, m: a.m + r.m, h: a.h + r.h }), { e: 0, m: 0, h: 0 });
+  const pct = (x) => Math.round((x * 100) / cart.length);
+  $("#blueprint").innerHTML = `<table class="bp w-full min-w-[640px]">
+    <thead><tr><th>ตัวชี้วัด</th><th class="text-left">คำอธิบาย / บทเรียน</th><th>ข้อที่</th><th>ง่าย</th><th>ปานกลาง</th><th>ยาก</th><th>รวม</th></tr></thead>
+    <tbody>${rows.map((r) => `<tr><td class="whitespace-nowrap font-semibold">${esc(r.it.indicatorCode)}<div class="text-xs font-normal text-slate-500">${esc(r.it.indicatorType)}</div></td>
+      <td>${esc(r.it.indicatorText)}<div class="text-xs text-slate-500 mt-1">${[...r.chaps].map(esc).join(", ")}</div></td><td class="text-center">${r.nums.join(", ")}</td>
+      <td class="text-center">${r.e}</td><td class="text-center">${r.m}</td><td class="text-center">${r.h}</td><td class="text-center font-bold">${r.nums.length}</td></tr>`).join("")}</tbody>
+    <tfoot><tr class="font-bold bg-slate-50"><td colspan="3" class="text-right">รวม ${rows.length} ตัวชี้วัด</td>
+      <td class="text-center">${t.e}<div class="text-xs font-normal">${pct(t.e)}%</div></td>
+      <td class="text-center">${t.m}<div class="text-xs font-normal">${pct(t.m)}%</div></td>
+      <td class="text-center">${t.h}<div class="text-xs font-normal">${pct(t.h)}%</div></td>
+      <td class="text-center">${cart.length} ข้อ</td></tr></tfoot></table>
+    <p class="mt-2 text-xs text-slate-500">สัดส่วนความยากที่แนะนำ ง่าย : ปานกลาง : ยาก = 30 : 50 : 20</p>`;
+}
+function renderSetList() {
+  if (!cart.length) { $("#setList").innerHTML = `<p class="text-slate-500">ยังไม่มีข้อสอบ</p>`; return; }
+  $("#setList").innerHTML = cart.map((it, i) => `<div class="border rounded-xl p-3">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="text-lg font-bold text-blue-900 mr-1">ข้อ ${i + 1}</span>
+      <span class="badge bg-slate-800 text-white">${esc(it.id)}</span>
+      <span class="badge bg-indigo-700 text-white">${esc(it.indicatorCode)}</span>${diffBadge(it.difficulty)}
+      ${it._edited ? `<span class="badge bg-orange-100 text-orange-800 border-orange-300">แก้ไขแล้ว</span>` : ""}
+      <div class="ml-auto flex gap-1">
+        <button data-act="up" data-i="${i}" class="px-2 py-1 rounded border hover:bg-slate-50" title="เลื่อนขึ้น" ${i === 0 ? "disabled" : ""}>↑</button>
+        <button data-act="down" data-i="${i}" class="px-2 py-1 rounded border hover:bg-slate-50" title="เลื่อนลง" ${i === cart.length - 1 ? "disabled" : ""}>↓</button>
+        <button data-act="edit" data-i="${i}" class="px-2 py-1 rounded border border-blue-400 text-blue-800 hover:bg-blue-50">แก้ไข</button>
+        <button data-act="del" data-i="${i}" class="px-2 py-1 rounded border border-red-300 text-red-700 hover:bg-red-50">ลบ</button>
+      </div></div>
+    <div class="text-xs text-slate-500 mt-1">${esc(it.book)} ${esc(it.chapter)} · ${esc(it.topic)}</div>
+    <details class="mt-1"><summary class="cursor-pointer text-[15px] qtext">${mhtml(it.question)}</summary>${itemBody(it, true)}</details></div>`).join("");
+}
+function renderHeaderForm() {
+  document.querySelectorAll("[data-h]").forEach((el) => { const k = el.dataset.h; if (el.type === "checkbox") el.checked = !!header[k]; else el.value = header[k] ?? ""; });
+  $("#hCols2").checked = String(header.cols) !== "1"; $("#hCols1").checked = String(header.cols) === "1";
+}
+function renderSet() { renderBlueprint(); renderSetList(); saveCart(); }
+
+/* ---------- edit dialog ---------- */
+function optRow(v, j) {
+  return `<div class="flex items-center gap-2"><span class="font-bold w-6">${LETTERS[j]}.</span>
+    <input class="eOpt flex-1 border rounded-lg px-2 py-1.5" value="${esc(v)}">
+    <button type="button" data-rm="${j}" class="px-2 py-1 rounded border text-red-700" title="ลบตัวเลือก">×</button></div>`;
+}
+function refreshAnsSelect(n, cur) {
+  $("#eAns").innerHTML = Array.from({ length: n }, (_, j) => `<option value="${j}">${LETTERS[j]}</option>`).join("");
+  $("#eAns").value = Math.min(cur, n - 1);
+}
+function openEdit(i) {
+  editIdx = i; const it = cart[i];
+  $("#editId").textContent = `(${it.id} · ข้อ ${i + 1})`;
+  $("#eQ").value = it.question; $("#eQPrev").innerHTML = mhtml(it.question); $("#eExp").value = it.explanation; $("#eSvg").value = it.svg || ""; $("#eDiff").value = it.difficulty;
+  $("#eOpts").innerHTML = it.options.map(optRow).join("");
+  refreshAnsSelect(it.options.length, it.answer);
+  $("#eSvgPrev").innerHTML = cleanSvg(it.svg);
+  $("#editDlg").showModal();
+}
+function currentEditOpts() { return [...document.querySelectorAll(".eOpt")].map((x) => x.value); }
+
+/* ---------- coverage ---------- */
+function renderCoverage() {
+  const all = bank();
+  const rows = INDICATORS.map((ind) => {
+    const its = all.filter((i) => i.indicatorCode === ind.code); const c = countBy(its, (i) => i.difficulty);
+    const chs = [...new Set(its.map((i) => i.book + " " + i.chapter))];
+    return `<tr><td class="whitespace-nowrap font-semibold">${esc(ind.code)}<div class="text-xs font-normal ${ind.type === "ระหว่างทาง" ? "text-sky-700" : "text-indigo-700"}">${ind.type}</div></td>
+      <td>${esc(ind.text)}<div class="text-xs text-slate-500 mt-1">${chs.map(esc).join(" · ")}</div></td>
+      <td class="text-center">${c["ง่าย"] || 0}</td><td class="text-center">${c["ปานกลาง"] || 0}</td><td class="text-center">${c["ยาก"] || 0}</td><td class="text-center font-bold ${its.length ? "bg-emerald-50" : "bg-rose-50"}">${its.length}</td></tr>`;
+  });
+  $("#coverage").innerHTML = `<table class="bp w-full min-w-[620px]"><thead><tr><th>รหัส</th><th class="text-left">ตัวชี้วัด / บทเรียนที่เกี่ยวข้อง</th><th>ง่าย</th><th>กลาง</th><th>ยาก</th><th>รวม</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  const cc = countBy(all, (it) => it.book + "|" + it.chapter);
+  $("#coverage2").innerHTML = `<table class="bp w-full min-w-[480px]"><thead><tr><th class="text-left">บทเรียน</th><th>ชั่วโมงที่แนะนำ</th><th>หัวข้อ</th><th>ข้อสอบ</th></tr></thead><tbody>
+    ${CHAPTERS.map((c) => `<tr><td>${esc(c.book)} ${esc(c.name)}</td><td class="text-center">${c.hours}</td><td class="text-center">${new Set(all.filter((i) => i.book === c.book && i.chapter === c.name).map((i) => i.topic)).size}</td><td class="text-center font-bold">${cc[c.key] || 0}</td></tr>`).join("")}</tbody></table>`;
+}
+
+/* ---------- ดาวน์โหลด (ใช้ได้ทั้งในหน้า Claude และเมื่อเปิดไฟล์ HTML เอง) ---------- */
+async function download(blob, name, statusEl) {
+  let dl = null;
+  try { if (window.claude && typeof window.claude.use === "function") dl = await window.claude.use("downloads"); } catch (e) { dl = null; }
+  if (dl) {
+    try { await dl.save({ filename: name, data: blob }); if (statusEl) statusEl.textContent = `✅ บันทึกไฟล์ ${name} แล้ว`; return true; }
+    catch (e) { const code = e && e.code; if (statusEl) statusEl.textContent = code === "declined" ? "ยกเลิกการบันทึกไฟล์" : "❌ บันทึกไฟล์ไม่สำเร็จ (" + (code || e) + ")"; return false; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  return true;
+}
+function exportJson(items, name, statusEl) {
+  const data = { format: "itembank-m1-v1", exportedAt: new Date().toISOString(), count: items.length, items };
+  return download(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }), name, statusEl);
+}
+function importText(text, source) {
+  let data;
+  try { data = JSON.parse(text); } catch (e) { return `<div class="text-red-700">❌ ${esc(source)}: ไม่ใช่ JSON ที่ถูกต้อง (${esc(e.message)})</div>`; }
+  const arr = Array.isArray(data) ? data : Array.isArray(data.items) ? data.items : null;
+  if (!arr) return `<div class="text-red-700">❌ ${esc(source)}: ไม่พบรายการข้อสอบ</div>`;
+  let ok = 0, upd = 0, bad = 0;
+  const embIds = new Set(EMBEDDED_ITEMS.map((i) => i.id));
+  arr.forEach((raw, i) => {
+    const it = normalizeItem(raw, i); if (!it) { bad++; return; }
+    const k = imported.findIndex((x) => x.id === it.id);
+    if (k >= 0 || embIds.has(it.id)) upd++; else ok++;
+    if (k >= 0) imported[k] = it; else imported.push(it);
+  });
+  store.set("m1ib_imported_v1", imported);
+  return `<div class="text-emerald-800">✅ ${esc(source)}: เพิ่มใหม่ ${ok} ข้อ · แทนที่ ${upd} ข้อ${bad ? ` · <span class="text-red-700">ข้ามข้อมูลไม่สมบูรณ์ ${bad} ข้อ</span>` : ""}</div>`;
+}
+function afterDataChange() { fillSelects(); renderStats(); renderBank(); renderCoverage(); renderAuto(); }
+
+/* =====================================================================
+   ส่งออก Word (.docx)
+   ===================================================================== */
+async function svgToPng(svgStr, scale = 2) {
+  const clean = cleanSvg(svgStr); if (!clean) return null;
+  const doc = new DOMParser().parseFromString(clean, "image/svg+xml");
+  const el = doc.documentElement;
+  let w = parseFloat(el.getAttribute("width")), h = parseFloat(el.getAttribute("height"));
+  const vb = (el.getAttribute("viewBox") || "").split(/[\s,]+/).map(Number);
+  if (!(w > 0) || !(h > 0)) { w = vb[2] || 360; h = vb[3] || 220; }
+  el.setAttribute("width", w); el.setAttribute("height", h);
+  const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(el));
+  const img = new Image();
+  await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error("โหลดภาพ SVG ไม่สำเร็จ")); img.src = url; });
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+  return { data: new Uint8Array(await blob.arrayBuffer()), w, h };
+}
+
+async function exportDocx() {
+  if (!cart.length) return toast("ยังไม่มีข้อสอบในชุด");
+  if (!window.docx) return toast("โหลดไลบรารี docx ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า");
+  const btn = $("#btnDocx"); btn.disabled = true; btn.classList.add("opacity-60");
+  const status = $("#docxStatus");
+  try {
+    const D = window.docx;
+    const { Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, WidthType, AlignmentType, PageBreak, BorderStyle, ShadingType,
+      TableLayoutType, SectionType, Tab, TabStopType, Footer, PageNumber, VerticalAlign } = D;
+    const H = header, n = cart.length, two = String(H.cols) !== "1";
+    const CONTENT_W = 9638, GAP = 454, COL_W = two ? Math.floor((CONTENT_W - GAP) / 2) : CONTENT_W;
+    const tw = (pct) => Math.round((pct * CONTENT_W) / 100);
+    const FONT = "TH SarabunPSK", SZ = 32;
+    const SUPD = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "+": "⁺", "-": "⁻", "n": "ⁿ", " ": " " };
+    const supStr = (s) => [...String(s)].map((c) => SUPD[c] || c).join("");
+    const run = (text, o = {}) => new TextRun({ text: String(text), font: FONT, size: o.size || SZ, bold: !!o.bold, underline: o.underline ? {} : undefined, superScript: !!o.sup });
+    const mrun = (toks) => toks.map((t) => new D.MathRun(t.t === "x" ? t.s : t.t === "sup" ? supStr(t.s) : plain(t.n) + "/" + plain(t.d)));
+    /* แปลงข้อความที่มีสัญลักษณ์ {a/b} และ ^{n} เป็น run ของ Word */
+    const rich = (s, o = {}) => parseMath(s).map((t) => t.t === "x" ? run(t.s, o) : t.t === "sup" ? run(t.s, Object.assign({}, o, { sup: true }))
+      : new D.Math({ children: [new D.MathFraction({ numerator: mrun(t.n), denominator: mrun(t.d) })] }));
+    const P = (children, o = {}) => new Paragraph({ children: Array.isArray(children) ? children : [children], alignment: o.align,
+      spacing: { before: o.before || 0, after: o.after ?? 0, line: o.line || 240, lineRule: D.LineRuleType.AUTO }, indent: o.indent, keepNext: !!o.keepNext, keepLines: true, tabStops: o.tabs });
+    const subj = H.subject || "คณิตศาสตร์";
+    const grd = H.grade || "มัธยมศึกษาปีที่ 1";
+    const full = String(H.full || "").trim() || String(n);
+    const page = { size: { width: 11906, height: 16838 }, margin: { top: 1077, bottom: 1077, left: 1134, right: 1134, footer: 567 } };
+    const footer = () => ({ default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [
+      new TextRun({ font: FONT, size: 26, children: [`${H.school || ""}  ${subj}  ${grd}  หน้า `, PageNumber.CURRENT, " / ", PageNumber.TOTAL_PAGES] })] })] }) });
+
+    /* ---- หัวกระดาษ ---- */
+    const head = [];
+    if (H.school) head.push(P(run(H.school, { bold: true, size: 36 }), { align: AlignmentType.CENTER }));
+    head.push(P(run(H.title || "แบบทดสอบ", { bold: true, size: 36 }), { align: AlignmentType.CENTER }));
+    head.push(P(run(`รายวิชา${subj}${H.code ? " รหัสวิชา " + H.code : ""}   ชั้น${grd}`, { bold: true }), { align: AlignmentType.CENTER }));
+    const termLine = [H.term ? `ภาคเรียนที่ ${H.term}` : "", H.year ? `ปีการศึกษา ${H.year}` : ""].filter(Boolean).join("   ");
+    if (termLine) head.push(P(run(termLine, { bold: true }), { align: AlignmentType.CENTER }));
+    head.push(P(run(`จำนวน ${n} ข้อ   คะแนนเต็ม ${full} คะแนน   เวลา ${H.time || "......"} นาที`, { bold: true }), { align: AlignmentType.CENTER, after: 120 }));
+    head.push(P(run("ชื่อ-สกุล ...........................................................  ชั้น ..........  เลขที่ ........"), { after: 100 }));
+    if (String(H.instr || "").trim()) {
+      head.push(P(run("คำชี้แจง", { bold: true, underline: true })));
+      String(H.instr).split(/\n/).filter((l) => l.trim()).forEach((l) => head.push(P(run(l), { indent: { left: 567 } })));
+    }
+    head.push(new Paragraph({ border: { bottom: { color: "000000", style: BorderStyle.SINGLE, size: 8, space: 1 } }, spacing: { after: 160 }, children: [] }));
+
+    /* ---- ข้อสอบ ---- */
+    const qs = [];
+    const maxImg = two ? 290 : 520;
+    const IND = 397;
+    for (let i = 0; i < n; i++) {
+      const it = cart[i];
+      status.textContent = `กำลังสร้างข้อ ${i + 1}/${n} …`;
+      const lines = String(it.question).split("\n");
+      lines.forEach((ln, k) => qs.push(P(k === 0 ? [run(`${i + 1}. `, { bold: true }), ...rich(ln)] : rich(ln),
+        { keepNext: true, before: k === 0 ? 140 : 0, indent: { left: IND, hanging: k === 0 ? IND : 0 } })));
+      if (it.svg) {
+        try {
+          const png = await svgToPng(it.svg, 2);
+          if (png) { const sc = Math.min(1, maxImg / png.w);
+            qs.push(new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 60, after: 60 },
+              children: [new ImageRun({ type: "png", data: png.data, transformation: { width: Math.round(png.w * sc), height: Math.round(png.h * sc) } })] })); }
+        } catch (e) { qs.push(P(run("[ไม่สามารถแปลงภาพประกอบได้]", { size: 24 }), { align: AlignmentType.CENTER })); }
+      }
+      const L = Math.max(...it.options.map((o) => plain(o).length));
+      const per = two ? (L <= 3 ? 4 : L <= 11 ? 2 : 1) : (L <= 12 ? 4 : L <= 30 ? 2 : 1);
+      const usable = COL_W - IND;
+      const tabs = Array.from({ length: per - 1 }, (_, k) => ({ type: TabStopType.LEFT, position: IND + Math.round((usable * (k + 1)) / per) }));
+      for (let j = 0; j < it.options.length; j += per) {
+        const kids = [];
+        it.options.slice(j, j + per).forEach((o, k) => {
+          if (k) kids.push(new TextRun({ children: [new Tab()], font: FONT, size: SZ }));
+          kids.push(run(`${LETTERS[j + k]}. `), ...rich(o));
+        });
+        qs.push(P(kids, { indent: { left: IND + 340, hanging: 340 }, tabs, keepNext: j + per < it.options.length }));
+      }
+    }
+
+    const sections = [
+      { properties: { page }, footers: footer(), children: head },
+      { properties: { page, type: SectionType.CONTINUOUS, column: two ? { count: 2, space: GAP, separate: true, equalWidth: true } : { count: 1 } }, footers: footer(), children: qs }
+    ];
+
+    const cellBorders = { top: { style: BorderStyle.SINGLE, size: 4, color: "555555" }, bottom: { style: BorderStyle.SINGLE, size: 4, color: "555555" },
+      left: { style: BorderStyle.SINGLE, size: 4, color: "555555" }, right: { style: BorderStyle.SINGLE, size: 4, color: "555555" } };
+    const cell = (content, pct, o = {}) => new TableCell({
+      width: { size: tw(pct), type: WidthType.DXA }, borders: cellBorders, verticalAlign: o.vcenter ? VerticalAlign.CENTER : undefined,
+      shading: o.head ? { fill: "D9E2F3", type: ShadingType.CLEAR, color: "auto" } : undefined,
+      margins: { top: 30, bottom: 30, left: 70, right: 70 },
+      children: String(content).split("\n").map((t) => new Paragraph({ alignment: o.center ? AlignmentType.CENTER : AlignmentType.LEFT,
+        children: o.rich ? rich(t, { size: o.size || 28 }) : [run(t, { size: o.size || 28, bold: !!o.head })] }))
+    });
+    const table = (widths, rows) => new Table({ width: { size: CONTENT_W, type: WidthType.DXA }, layout: TableLayoutType.FIXED, columnWidths: widths.map(tw), rows });
+
+    /* ---- กระดาษคำตอบ ---- */
+    if (H.sheet) {
+      const sh = [];
+      sh.push(P(run("กระดาษคำตอบ", { bold: true, size: 40 }), { align: AlignmentType.CENTER }));
+      sh.push(P(run(`${H.title || "แบบทดสอบ"}  รายวิชา${subj}  ชั้น${grd}`, { bold: true }), { align: AlignmentType.CENTER }));
+      sh.push(P(run("ชื่อ-สกุล ..................................................................  ชั้น ..............  เลขที่ ............"), { before: 160, after: 160 }));
+      const G = n > 40 ? 4 : 3, R = Math.ceil(n / G);
+      const w = 100 / (G * 5);
+      const hdr = []; for (let g = 0; g < G; g++) ["ข้อ", "ก", "ข", "ค", "ง"].forEach((h) => hdr.push(cell(h, w, { head: 1, center: 1 })));
+      const rows = [new TableRow({ tableHeader: true, children: hdr })];
+      for (let r = 0; r < R; r++) {
+        const kids = [];
+        for (let g = 0; g < G; g++) { const q = g * R + r + 1; kids.push(cell(q <= n ? q : "", w, { center: 1, head: q <= n ? 0 : 0 })); for (let k = 0; k < 4; k++) kids.push(cell(q <= n ? "" : "", w)); }
+        rows.push(new TableRow({ height: { value: 400, rule: D.HeightRule.ATLEAST }, children: kids }));
+      }
+      sh.push(table(Array(G * 5).fill(w), rows));
+      sh.push(P(run(`คะแนนที่ได้ ............ / ${full} คะแนน        ผู้ตรวจ ......................................`), { before: 240 }));
+      sections.push({ properties: { page, type: SectionType.NEXT_PAGE }, footers: footer(), children: sh });
+    }
+
+    /* ---- ส่วนสำหรับครู ---- */
+    if (H.teacher) {
+      const tb = [];
+      tb.push(P(run("ส่วนสำหรับครูผู้สอน: เฉลยและตารางวิเคราะห์ข้อสอบ", { bold: true, size: 36 }), { align: AlignmentType.CENTER }));
+      tb.push(P(run(`${H.title || "แบบทดสอบ"}  รายวิชา${subj}  ชั้น${grd}`), { align: AlignmentType.CENTER, after: 160 }));
+      tb.push(P(run("เฉลยโดยสรุป", { bold: true })));
+      const keys = cart.map((it, i) => `${i + 1}. ${LETTERS[it.answer]}`);
+      for (let k = 0; k < keys.length; k += 10) tb.push(P(run(keys.slice(k, k + 10).join("   "))));
+      tb.push(P(run("ตารางวิเคราะห์ข้อสอบรายข้อ", { bold: true }), { before: 200, after: 80, keepNext: true }));
+      const rows = [new TableRow({ tableHeader: true, children: [cell("ข้อ", 6, { head: 1, center: 1 }), cell("ตัวชี้วัด / บทเรียน", 22, { head: 1, center: 1 }),
+        cell("ระดับ", 9, { head: 1, center: 1 }), cell("คำตอบ", 18, { head: 1, center: 1 }), cell("คำอธิบายเฉลย", 45, { head: 1, center: 1 })] })];
+      cart.forEach((it, i) => rows.push(new TableRow({ cantSplit: true, children: [
+        cell(i + 1, 6, { center: 1 }), cell(`${it.indicatorCode}\n${it.book} ${it.chapter.replace(/^บทที่ (\d+).*/, "บทที่ $1")}\n${it.topic}`, 22, { size: 26 }),
+        cell(it.difficulty, 9, { center: 1, size: 26 }), cell(`${LETTERS[it.answer]}. ${it.options[it.answer]}`, 18, { rich: 1, size: 26 }), cell(it.explanation, 45, { rich: 1, size: 26 })] })));
+      tb.push(table([6, 22, 9, 18, 45], rows));
+
+      tb.push(P(run("ผังการสร้างข้อสอบ (Test Blueprint) จำแนกตามตัวชี้วัด", { bold: true }), { before: 240, after: 80, keepNext: true }));
+      const bp = blueprintRows(cart);
+      const bRows = [new TableRow({ tableHeader: true, children: [cell("ตัวชี้วัด", 13, { head: 1, center: 1 }), cell("คำอธิบายตัวชี้วัด", 43, { head: 1, center: 1 }),
+        cell("ข้อที่", 16, { head: 1, center: 1 }), cell("ง่าย", 7, { head: 1, center: 1 }), cell("กลาง", 7, { head: 1, center: 1 }), cell("ยาก", 7, { head: 1, center: 1 }), cell("รวม", 7, { head: 1, center: 1 })] })];
+      bp.forEach((r) => bRows.push(new TableRow({ cantSplit: true, children: [cell(`${r.it.indicatorCode}\n(${r.it.indicatorType})`, 13, { center: 1, size: 26 }), cell(r.it.indicatorText, 43, { size: 26 }),
+        cell(r.nums.join(", "), 16, { center: 1, size: 26 }), cell(r.e, 7, { center: 1 }), cell(r.m, 7, { center: 1 }), cell(r.h, 7, { center: 1 }), cell(r.nums.length, 7, { center: 1 })] })));
+      const t = bp.reduce((a, r) => ({ e: a.e + r.e, m: a.m + r.m, h: a.h + r.h }), { e: 0, m: 0, h: 0 });
+      bRows.push(new TableRow({ children: [cell("รวม", 13, { head: 1, center: 1 }), cell(`${bp.length} ตัวชี้วัด`, 43, { head: 1 }), cell("", 16, { head: 1 }),
+        cell(t.e, 7, { head: 1, center: 1 }), cell(t.m, 7, { head: 1, center: 1 }), cell(t.h, 7, { head: 1, center: 1 }), cell(n, 7, { head: 1, center: 1 })] }));
+      tb.push(table([13, 43, 16, 7, 7, 7, 7], bRows));
+
+      tb.push(P(run("จำนวนข้อสอบจำแนกตามบทเรียน (คู่มือครู)", { bold: true }), { before: 240, after: 80, keepNext: true }));
+      const cRows = [new TableRow({ tableHeader: true, children: [cell("บทเรียน", 50, { head: 1, center: 1 }), cell("ชั่วโมงที่แนะนำ", 16, { head: 1, center: 1 }), cell("ข้อที่", 22, { head: 1, center: 1 }), cell("รวม", 12, { head: 1, center: 1 })] })];
+      CHAPTERS.forEach((c) => { const nums = cart.map((it, i) => (it.book === c.book && it.chapter === c.name ? i + 1 : 0)).filter(Boolean);
+        if (nums.length) cRows.push(new TableRow({ cantSplit: true, children: [cell(`${c.book} ${c.name}`, 50), cell(c.hours, 16, { center: 1 }), cell(nums.join(", "), 22, { center: 1, size: 26 }), cell(nums.length, 12, { center: 1 })] })); });
+      tb.push(table([50, 16, 22, 12], cRows));
+      sections.push({ properties: { page, type: SectionType.NEXT_PAGE }, footers: footer(), children: tb });
+    }
+
+    const doc = new Document({ creator: H.school || "ระบบคลังข้อสอบ", title: H.title || "แบบทดสอบ",
+      styles: { default: { document: { run: { font: FONT, size: 24 } } } }, sections });
+    status.textContent = "กำลังรวมไฟล์ …";
+    const blob = await Packer.toBlob(doc);
+    const safe = (s) => String(s).replace(/[\\/:*?"<>|&#'()]+/g, "").replace(/\s+/g, "_").slice(0, 40);
+    const name = `ข้อสอบคณิตศาสตร์_ม1${H.term ? "_ภาค" + safe(H.term) : ""}_${n}ข้อ.docx`;
+    status.textContent = "กำลังบันทึกไฟล์ …";
+    const ok = await download(blob, name, status);
+    if (ok && !/บันทึกไฟล์ .* แล้ว/.test(status.textContent)) status.textContent = `✅ สร้างไฟล์ Word สำเร็จ (${n} ข้อ) — แนะนำให้ติดตั้งฟอนต์ TH SarabunPSK`;
+  } catch (e) {
+    console.error(e); status.textContent = "❌ สร้างไฟล์ไม่สำเร็จ: " + e.message;
+  } finally { btn.disabled = false; btn.classList.remove("opacity-60"); }
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".tab-btn").forEach((x) => x.setAttribute("aria-selected", x === b));
+  ["bank", "set", "data"].forEach((t) => ($("#tab-" + t).hidden = t !== b.dataset.tab));
+  if (b.dataset.tab === "set") renderSet();
+  if (b.dataset.tab === "data") renderCoverage();
+  window.scrollTo({ top: 0 });
+}));
+const refilter = () => { shown = PAGE; fillSelects(); renderBank(); };
+$("#fTerm").addEventListener("change", (e) => { f.term = e.target.value; f.chap = ""; f.topic = ""; refilter(); });
+$("#fChap").addEventListener("change", (e) => { f.chap = e.target.value; f.topic = ""; refilter(); });
+$("#fTopic").addEventListener("change", (e) => { f.topic = e.target.value; refilter(); });
+$("#fInd").addEventListener("change", (e) => { f.ind = e.target.value; shown = PAGE; renderBank(); });
+$("#fDiff").addEventListener("change", (e) => { f.diff = e.target.value; shown = PAGE; renderBank(); });
+$("#fQ").addEventListener("input", (e) => { f.q = e.target.value; shown = PAGE; clearTimeout(renderBank._t); renderBank._t = setTimeout(renderBank, 200); });
+$("#toggleAns").addEventListener("change", (e) => { showAns = e.target.checked; renderBank(); });
+$("#btnReset").addEventListener("click", () => { Object.assign(f, { term: "", chap: "", topic: "", ind: "", diff: "", q: "" }); $("#fDiff").value = ""; $("#fQ").value = ""; refilter(); });
+$("#btnMore").addEventListener("click", () => { shown += PAGE; renderBank(); });
+$("#bankList").addEventListener("click", (e) => { const b = e.target.closest("[data-add]"); if (b) toggleCart(b.dataset.add); });
+$("#btnRandom").addEventListener("click", randomPick);
+$("#btnAddAll").addEventListener("click", () => { let k = 0; filtered().forEach((it) => { if (addToCart(it)) k++; }); saveCart(); renderBank(); renderSet(); toast(`เพิ่ม ${k} ข้อ (รวม ${cart.length} ข้อ)`); });
+$("#autoChaps").addEventListener("change", (e) => { const c = e.target.closest("[data-chap]"); if (!c) return; const i = +c.dataset.chap; c.checked ? autoSel.add(i) : autoSel.delete(i); store.set("m1ib_auto_v1", [...autoSel]); renderAuto(); });
+$("#autoN").addEventListener("input", renderAuto);
+document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => {
+  autoSel = new Set(PRESETS[b.dataset.preset]); store.set("m1ib_auto_v1", [...autoSel]);
+  const t = b.dataset.preset.endsWith("1") ? "1" : "2"; header.term = t; header.code = t === "1" ? "ค21101" : "ค21102";
+  header.title = b.dataset.preset.startsWith("mid") ? "แบบทดสอบกลางภาคเรียน" : "แบบทดสอบปลายภาคเรียน"; store.set("m1ib_header_v1", header); renderHeaderForm(); renderAuto();
+  toast("เลือกบทเรียนตาม" + b.textContent.trim() + " แล้ว กด “สร้างชุดข้อสอบ”");
+}));
+$("#btnAuto").addEventListener("click", runAuto);
+
+$("#headerForm").addEventListener("input", (e) => {
+  const el = e.target; if (el.name === "cols") { header.cols = el.value; store.set("m1ib_header_v1", header); return; }
+  if (!el.dataset.h) return; header[el.dataset.h] = el.type === "checkbox" ? el.checked : el.value; store.set("m1ib_header_v1", header);
+});
+$("#headerForm").addEventListener("change", (e) => {
+  const el = e.target; if (el.name === "cols") header.cols = el.value; else if (el.dataset.h && el.type === "checkbox") header[el.dataset.h] = el.checked; store.set("m1ib_header_v1", header);
+});
+$("#setList").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const i = +b.dataset.i, act = b.dataset.act;
+  if (act === "up" && i > 0) [cart[i - 1], cart[i]] = [cart[i], cart[i - 1]];
+  else if (act === "down" && i < cart.length - 1) [cart[i + 1], cart[i]] = [cart[i], cart[i + 1]];
+  else if (act === "del") { cart.splice(i, 1); renderBank(); }
+  else if (act === "edit") return openEdit(i);
+  renderSet();
+});
+$("#btnShuffle").addEventListener("click", () => { shuffle(cart); renderSet(); toast("สลับลำดับข้อแล้ว"); });
+$("#btnSortInd").addEventListener("click", () => { cart.sort((a, b) => itemOrder(a, b) || DIFFS.indexOf(a.difficulty) - DIFFS.indexOf(b.difficulty)); renderSet(); toast("เรียงตามบทเรียนแล้ว"); });
+$("#btnClearSet").addEventListener("click", () => { if (cart.length) $("#clearConfirm").hidden = false; });
+$("#clearNo").addEventListener("click", () => { $("#clearConfirm").hidden = true; });
+$("#clearYes").addEventListener("click", () => { cart = []; $("#clearConfirm").hidden = true; renderSet(); renderBank(); toast("ล้างชุดข้อสอบแล้ว"); });
+$("#btnExportSet").addEventListener("click", () => cart.length ? exportJson(cart, `ชุดข้อสอบ_ม1_${cart.length}ข้อ.json`, $("#docxStatus")) : toast("ยังไม่มีข้อสอบในชุด"));
+$("#btnDocx").addEventListener("click", exportDocx);
+
+$("#eQ").addEventListener("input", (e) => { $("#eQPrev").innerHTML = mhtml(e.target.value); });
+$("#eOpts").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-rm]"); if (!b) return;
+  const opts = currentEditOpts(); if (opts.length <= 2) return toast("ต้องมีอย่างน้อย 2 ตัวเลือก");
+  const cur = +$("#eAns").value; const rm = +b.dataset.rm; opts.splice(rm, 1);
+  $("#eOpts").innerHTML = opts.map(optRow).join(""); refreshAnsSelect(opts.length, cur > rm ? cur - 1 : cur === rm ? 0 : cur);
+});
+$("#eAddOpt").addEventListener("click", () => {
+  const opts = currentEditOpts(); if (opts.length >= 6) return toast("สูงสุด 6 ตัวเลือก");
+  const cur = +$("#eAns").value; opts.push(""); $("#eOpts").innerHTML = opts.map(optRow).join(""); refreshAnsSelect(opts.length, cur);
+});
+$("#eSvg").addEventListener("input", (e) => { $("#eSvgPrev").innerHTML = cleanSvg(e.target.value); });
+$("#editDlg").addEventListener("close", () => {
+  if ($("#editDlg").returnValue !== "save" || editIdx < 0) return;
+  const opts = currentEditOpts().map((o) => o.trim());
+  let ans = +$("#eAns").value;
+  if (!opts[ans]) return toast("ตัวเลือกที่เป็นคำตอบต้องไม่ว่าง — ไม่ได้บันทึก");
+  const kept = opts.map((o, j) => ({ o, j })).filter((x) => x.o);
+  if (kept.length < 2) return toast("ต้องมีอย่างน้อย 2 ตัวเลือก — ไม่ได้บันทึก");
+  ans = kept.findIndex((x) => x.j === ans);
+  Object.assign(cart[editIdx], { question: $("#eQ").value.trim(), options: kept.map((x) => x.o), answer: ans,
+    explanation: $("#eExp").value.trim(), svg: $("#eSvg").value.trim(), difficulty: $("#eDiff").value, _edited: true });
+  renderSet(); toast("บันทึกการแก้ไขแล้ว");
+});
+
+$("#fileImport").addEventListener("change", async (e) => {
+  const logs = []; for (const file of e.target.files) logs.push(importText(await file.text(), file.name));
+  $("#importLog").innerHTML = logs.join(""); e.target.value = ""; afterDataChange();
+});
+$("#btnPaste").addEventListener("click", () => { const t = $("#pasteJson").value.trim(); if (!t) return; $("#importLog").innerHTML = importText(t, "ข้อความที่วาง"); $("#pasteJson").value = ""; afterDataChange(); });
+$("#btnExportAll").addEventListener("click", () => exportJson(bank(), `คลังข้อสอบคณิตศาสตร์_ม1_${bank().length}ข้อ.json`, $("#dataStatus")));
+$("#btnExportImported").addEventListener("click", () => imported.length ? exportJson(imported, `ข้อสอบที่นำเข้า_ม1_${imported.length}ข้อ.json`, $("#dataStatus")) : toast("ยังไม่มีข้อสอบที่นำเข้า"));
+$("#btnClearImported").addEventListener("click", () => {
+  if (!imported.length) return toast("ยังไม่มีข้อสอบที่นำเข้า");
+  if ($("#btnClearImported").dataset.armed !== "1") { $("#btnClearImported").dataset.armed = "1"; $("#btnClearImported").textContent = `กดอีกครั้งเพื่อยืนยันลบ ${imported.length} ข้อ`; return; }
+  imported = []; store.set("m1ib_imported_v1", imported); $("#btnClearImported").dataset.armed = ""; $("#btnClearImported").textContent = "ลบข้อสอบที่นำเข้า"; afterDataChange(); toast("ลบแล้ว");
+});
+
+/* ---------- init ---------- */
+async function boot() {
+  try {
+    const emb = document.getElementById("bank-data");
+    if (emb) EMBEDDED_ITEMS = JSON.parse(emb.textContent);
+    else { const r = await fetch("m1_items.json"); if (!r.ok) throw new Error("HTTP " + r.status); EMBEDDED_ITEMS = await r.json(); }
+  } catch (e) { $("#loading").textContent = "โหลดข้อสอบในคลังไม่สำเร็จ (" + e.message + ") — ยังนำเข้าข้อสอบจากไฟล์ JSON ได้ที่แท็บ “ความครอบคลุม / นำเข้า”"; }
+  if (EMBEDDED_ITEMS.length) $("#loading").hidden = true;
+  $("#tab-bank").hidden = false;
+  renderHeaderForm(); fillSelects(); renderStats(); renderBank(); renderSet(); renderCoverage(); renderAuto();
+}
+boot();
+}
+</script>
